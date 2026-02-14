@@ -3,5 +3,6 @@
 backend_sources += files(
   'bulk_write.c',
   'md.c',
+  'rust_compat.c',
   'smgr.c',
 )

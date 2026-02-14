@@ -48,6 +48,9 @@ LIBS := $(filter-out -lpgport -lpgcommon, $(LIBS))
 # The backend conditionally needs libraries that most executables don't need.
 LIBS += $(LDAP_LIBS_BE) $(ICU_LIBS) $(LIBURING_LIBS)
 
+# Add Pico S3Smgr library
+LIBS += -L$(top_builddir)/../../pico/target/release -ls3smgr
+
 # The backend doesn't need everything that's in LIBS, however
 LIBS := $(filter-out -lreadline -ledit -ltermcap -lncurses -lcurses, $(LIBS))
 

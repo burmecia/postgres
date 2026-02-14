@@ -70,6 +70,7 @@
 #include "storage/bufmgr.h"
 #include "storage/ipc.h"
 #include "storage/md.h"
+#include "storage/s3.h"
 #include "storage/smgr.h"
 #include "utils/hsearch.h"
 #include "utils/inval.h"
@@ -128,26 +129,26 @@ typedef struct f_smgr
 static const f_smgr smgrsw[] = {
 	/* magnetic disk */
 	{
-		.smgr_init = mdinit,
-		.smgr_shutdown = NULL,
-		.smgr_open = mdopen,
-		.smgr_close = mdclose,
-		.smgr_create = mdcreate,
-		.smgr_exists = mdexists,
-		.smgr_unlink = mdunlink,
-		.smgr_extend = mdextend,
-		.smgr_zeroextend = mdzeroextend,
-		.smgr_prefetch = mdprefetch,
-		.smgr_maxcombine = mdmaxcombine,
-		.smgr_readv = mdreadv,
-		.smgr_startreadv = mdstartreadv,
-		.smgr_writev = mdwritev,
-		.smgr_writeback = mdwriteback,
-		.smgr_nblocks = mdnblocks,
-		.smgr_truncate = mdtruncate,
-		.smgr_immedsync = mdimmedsync,
-		.smgr_registersync = mdregistersync,
-		.smgr_fd = mdfd,
+		.smgr_init = s3_init,
+		.smgr_shutdown = s3_shutdown,
+		.smgr_open = s3_open,
+		.smgr_close = s3_close,
+		.smgr_create = s3_create,
+		.smgr_exists = s3_exists,
+		.smgr_unlink = s3_unlink,
+		.smgr_extend = s3_extend,
+		.smgr_zeroextend = s3_zeroextend,
+		.smgr_prefetch = s3_prefetch,
+		.smgr_maxcombine = s3_maxcombine,
+		.smgr_readv = s3_readv,
+		.smgr_startreadv = s3_startreadv,
+		.smgr_writev = s3_writev,
+		.smgr_writeback = s3_writeback,
+		.smgr_nblocks = s3_nblocks,
+		.smgr_truncate = s3_truncate,
+		.smgr_immedsync = s3_immedsync,
+		.smgr_registersync = s3_registersync,
+		.smgr_fd = s3_fd,
 	}
 };
 
