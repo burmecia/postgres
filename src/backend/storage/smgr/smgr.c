@@ -1086,6 +1086,14 @@ smgr_aio_reopen(PgAioHandle *ioh)
 			od->write.fd = smgrfd(reln, sd->smgr.forkNum, sd->smgr.blockNum, &off);
 			Assert(off == od->write.offset);
 			break;
+		case PGAIO_OP_S3_READV:
+			/* S3 reads don't use a local fd */
+			od->read.fd = -1;
+			break;
+		case PGAIO_OP_S3_WRITEV:
+			/* S3 writes don't use a local fd */
+			od->write.fd = -1;
+			break;
 	}
 }
 

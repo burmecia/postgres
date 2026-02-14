@@ -37,4 +37,28 @@ extern void s3_immedsync(SMgrRelation reln, ForkNumber forknum);
 extern void s3_registersync(SMgrRelation reln, ForkNumber forknum);
 extern int s3_fd(SMgrRelation reln, ForkNumber forknum, BlockNumber blocknum, uint32 *off);
 
+/*
+ * Called from pgaio_io_perform_synchronously() for PGAIO_OP_S3_READV.
+ * Runs inside START_CRIT_SECTION -- must NOT elog(ERROR).
+ * Returns nblocks * BLCKSZ on success, or -errno on failure.
+ */
+extern ssize_t s3_io_perform_read(struct iovec *iov, int iov_length,
+								  Oid spc_oid, Oid db_oid,
+								  RelFileNumber rel_number,
+								  ForkNumber fork_number,
+								  BlockNumber block_number,
+								  int nblocks);
+
+/*
+ * Called from pgaio_io_perform_synchronously() for PGAIO_OP_S3_WRITEV.
+ * Runs inside START_CRIT_SECTION -- must NOT elog(ERROR).
+ * Returns nblocks * BLCKSZ on success, or -errno on failure.
+ */
+extern ssize_t s3_io_perform_write(struct iovec *iov, int iov_length,
+								   Oid spc_oid, Oid db_oid,
+								   RelFileNumber rel_number,
+								   ForkNumber fork_number,
+								   BlockNumber block_number,
+								   int nblocks);
+
 #endif /* PICO_H */
