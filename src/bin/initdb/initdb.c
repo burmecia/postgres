@@ -2029,7 +2029,7 @@ make_template0(FILE *cmdfd)
 	 */
 	PG_CMD_PUTS("CREATE DATABASE template0 IS_TEMPLATE = true ALLOW_CONNECTIONS = false"
 				" OID = " CppAsString2(Template0DbOid)
-				" STRATEGY = file_copy;\n\n");
+				" STRATEGY = wal_log;\n\n");
 
 	/*
 	 * template0 shouldn't have any collation-dependent objects, so unset the
@@ -2069,7 +2069,7 @@ make_postgres(FILE *cmdfd)
 	 * OID to postgres and select the file_copy strategy.
 	 */
 	PG_CMD_PUTS("CREATE DATABASE postgres OID = " CppAsString2(PostgresDbOid)
-				" STRATEGY = file_copy;\n\n");
+				" STRATEGY = wal_log;\n\n");
 	PG_CMD_PUTS("COMMENT ON DATABASE postgres IS 'default administrative connection database';\n\n");
 }
 
