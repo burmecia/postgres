@@ -61,4 +61,17 @@ extern ssize_t s3_io_perform_write(struct iovec *iov, int iov_length,
 								   BlockNumber block_number,
 								   int nblocks);
 
+/*
+ * Called from CheckPointGuts() after CheckPointBuffers() has written all
+ * dirty shared buffer pool pages into the local cache via s3_writev().
+ *
+ * Flushes every dirty cache chunk to the S3-sim backing files so that the
+ * on-disk image is consistent before the checkpoint WAL record is written.
+ * This guarantees that WAL replay from this checkpoint produces a correct
+ * result without needing the local cache to be present.
+ *
+ * No-op when the cache is unavailable (initdb, single-user mode).
+ */
+extern void s3_checkpoint_flush(void);
+
 #endif /* PICO_H */
