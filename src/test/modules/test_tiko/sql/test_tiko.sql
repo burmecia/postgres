@@ -13,7 +13,7 @@ CREATE TEMP TABLE libdir(line text);
 COPY libdir FROM PROGRAM 'pg_config --pkglibdir';
 SELECT line AS libdir_realpath FROM libdir;
 
-CREATE EXTENSION test_pico;
+CREATE EXTENSION test_tiko;
 
 -- Test basic S3 storage manager functionality
 SELECT test_s3_basic();

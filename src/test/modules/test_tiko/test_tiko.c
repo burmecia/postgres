@@ -1,7 +1,7 @@
 /*-------------------------------------------------------------------------
  *
- * test_pico.c
- *		Test correctness of Pico storage manager operations.
+ * test_tiko.c
+ *		Test correctness of Tiko storage manager operations.
  *
  * Copyright (c) 2026, Supabase
  *
@@ -35,31 +35,31 @@ PG_FUNCTION_INFO_V1(test_s3_basic);
 PG_FUNCTION_INFO_V1(test_s3_extended_operations);
 
 /*
- * Test basic Pico storage manager functionality
+ * Test basic Tiko storage manager functionality
  */
 Datum
 test_s3_basic(PG_FUNCTION_ARGS)
 {
-	elog(INFO, "Testing Pico storage manager function signatures and compilation");
+	elog(INFO, "Testing Tiko storage manager function signatures and compilation");
 
-	/* Test that all Pico functions can be called without crashing */
+	/* Test that all Tiko functions can be called without crashing */
 	//s3_init();
-	elog(INFO, "Pico storage manager initialized successfully");
+	elog(INFO, "Tiko storage manager initialized successfully");
 
 	PG_RETURN_VOID();
 }
 
 /*
- * Test extended Pico storage manager functionality
+ * Test extended Tiko storage manager functionality
  */
 Datum
 test_s3_extended_operations(PG_FUNCTION_ARGS)
 {
-	elog(INFO, "Testing Pico storage manager extended function signatures");
+	elog(INFO, "Testing Tiko storage manager extended function signatures");
 
-	/* Test that all extended Pico functions can be called without crashing */
+	/* Test that all extended Tiko functions can be called without crashing */
 	s3_shutdown();
-	elog(INFO, "Pico storage manager shutdown called successfully");
+	elog(INFO, "Tiko storage manager shutdown called successfully");
 
 	PG_RETURN_VOID();
 }

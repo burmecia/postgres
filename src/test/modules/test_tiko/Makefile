@@ -1,17 +1,17 @@
-# src/test/modules/test_pico/Makefile
+# src/test/modules/test_tiko/Makefile
 
-MODULE_big = test_pico
+MODULE_big = test_tiko
 OBJS = \
 	$(WIN32RES) \
-	test_pico.o
-PGFILEDESC = "test_pico - Pico tests"
+	test_tiko.o
+PGFILEDESC = "test_tiko - Tiko tests"
 
-EXTENSION = test_pico
-DATA = test_pico--1.0.sql
+EXTENSION = test_tiko
+DATA = test_tiko--1.0.sql
 
-REGRESS = test_pico
+REGRESS = test_tiko
 
-EXTRA_INSTALL = src/test/modules/test_pico/s3worker
+EXTRA_INSTALL = src/test/modules/test_tiko/s3worker
 
 # Need to include the S3 header and link properly
 PG_CPPFLAGS = -I$(srcdir)/../../../backend/storage/smgr
@@ -22,7 +22,7 @@ PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
 include $(PGXS)
 else
-subdir = src/test/modules/test_pico
+subdir = src/test/modules/test_tiko
 top_builddir = ../../../..
 include $(top_builddir)/src/Makefile.global
 include $(top_srcdir)/contrib/contrib-global.mk

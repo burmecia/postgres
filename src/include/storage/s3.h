@@ -1,5 +1,5 @@
-#ifndef PICO_H
-#define PICO_H
+#ifndef S3_H
+#define S3_H
 
 #include "storage/aio_types.h"
 #include "storage/block.h"
@@ -74,4 +74,4 @@ extern ssize_t s3_io_perform_write(struct iovec *iov, int iov_length,
  */
 extern void s3_checkpoint_flush(void);
 
-#endif /* PICO_H */
+#endif /* S3_H */

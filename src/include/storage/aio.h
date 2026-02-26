@@ -104,7 +104,7 @@ typedef enum PgAioOp
 	 **/
 
 	/*
-	 * Pico: S3-backed async read routed through s3worker pipeline.
+	 * Tiko: S3-backed async read routed through s3worker pipeline.
 	 * Keep this AFTER all upstream PG ops to minimize merge conflicts.
 	 * When PG adds new ops above, bump this value accordingly.
 	 */
