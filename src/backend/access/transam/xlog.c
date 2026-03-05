@@ -7568,7 +7568,7 @@ CheckPointGuts(XLogRecPtr checkPointRedo, int flags)
 	CheckPointBuffers(flags);
 
 	/* Flush S3 cache dirty chunks to backing storage (no-op if not loaded) */
-	s3_checkpoint_flush();
+	s3_checkpoint_flush(checkPointRedo);
 
 	/* Perform all queued up fsyncs */
 	TRACE_POSTGRESQL_BUFFER_CHECKPOINT_SYNC_START();

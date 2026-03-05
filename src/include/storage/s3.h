@@ -65,13 +65,14 @@ extern ssize_t s3_io_perform_write(struct iovec *iov, int iov_length,
  * Called from CheckPointGuts() after CheckPointBuffers() has written all
  * dirty shared buffer pool pages into the local cache via s3_writev().
  *
- * Flushes every dirty cache chunk to the S3-sim backing files so that the
- * on-disk image is consistent before the checkpoint WAL record is written.
- * This guarantees that WAL replay from this checkpoint produces a correct
- * result without needing the local cache to be present.
+ * Flushes every dirty cache chunk to the S3-sim backing files, writes a
+ * versioned copy to the standard-bucket sim, and uploads a delta manifest
+ * + pg_state archive for PITR.  The checkpoint_lsn argument is the redo
+ * pointer (checkPointRedo) passed by CheckPointGuts — used as the S3 key
+ * suffix and as the LSN recorded in the delta manifest.
  *
  * No-op when the cache is unavailable (initdb, single-user mode).
  */
-extern void s3_checkpoint_flush(void);
+extern void s3_checkpoint_flush(XLogRecPtr checkpoint_lsn);
 
 #endif /* S3_H */
