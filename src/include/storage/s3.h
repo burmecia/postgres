@@ -1,6 +1,7 @@
 #ifndef S3_H
 #define S3_H
 
+#include "access/xlogdefs.h"
 #include "storage/aio_types.h"
 #include "storage/block.h"
 #include "storage/smgr.h"
