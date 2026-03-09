@@ -74,6 +74,6 @@ extern ssize_t s3_io_perform_write(struct iovec *iov, int iov_length,
  *
  * No-op when the cache is unavailable (initdb, single-user mode).
  */
-extern void s3_checkpoint_flush(XLogRecPtr checkpoint_lsn);
+extern void s3_checkpoint_flush(TimeLineID timeline_id, XLogRecPtr checkpoint_lsn);
 
 #endif /* S3_H */
