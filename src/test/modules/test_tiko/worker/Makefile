@@ -1,8 +1,8 @@
 # src/test/modules/test_tiko/Makefile
 
-MODULE_big = libs3worker
+MODULE_big = libworker
 OBJS =
-PGFILEDESC = "s3worker - Tiko s3worker tests"
+PGFILEDESC = "Tiko worker - Tiko worker tests"
 
 EXTENSION = 
 DATA = 
@@ -12,7 +12,7 @@ PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
 include $(PGXS)
 else
-subdir = src/test/modules/test_tiko
+subdir = src/test/modules/test_tiko/worker
 top_builddir = ../../../../..
 include $(top_builddir)/src/Makefile.global
 include $(top_srcdir)/contrib/contrib-global.mk

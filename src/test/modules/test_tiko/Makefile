@@ -11,7 +11,7 @@ DATA = test_tiko--1.0.sql
 
 REGRESS = test_tiko
 
-EXTRA_INSTALL = src/test/modules/test_tiko/s3worker
+EXTRA_INSTALL = src/test/modules/test_tiko/worker
 
 # Need to include the S3 header and link properly
 PG_CPPFLAGS = -I$(srcdir)/../../../backend/storage/smgr
