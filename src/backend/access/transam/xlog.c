@@ -91,9 +91,9 @@
 #include "storage/proc.h"
 #include "storage/procarray.h"
 #include "storage/reinit.h"
-#include "storage/s3.h"
 #include "storage/spin.h"
 #include "storage/sync.h"
+#include "storage/tiko.h"
 #include "utils/guc_hooks.h"
 #include "utils/guc_tables.h"
 #include "utils/injection_point.h"
@@ -7567,8 +7567,8 @@ CheckPointGuts(XLogRecPtr checkPointRedo, int flags)
 	CheckPointPredicate();
 	CheckPointBuffers(flags);
 
-	/* Flush S3 cache dirty chunks to backing storage (no-op if not loaded) */
-	s3_checkpoint_flush(XLogCtl->InsertTimeLineID, checkPointRedo);
+	/* Flush Tiko cache dirty chunks to backing storage (no-op if not loaded) */
+	tiko_checkpoint_flush(XLogCtl->InsertTimeLineID, checkPointRedo);
 
 	/* Perform all queued up fsyncs */
 	TRACE_POSTGRESQL_BUFFER_CHECKPOINT_SYNC_START();

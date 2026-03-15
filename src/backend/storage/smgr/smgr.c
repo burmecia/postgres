@@ -70,8 +70,8 @@
 #include "storage/bufmgr.h"
 #include "storage/ipc.h"
 #include "storage/md.h"
-#include "storage/s3.h"
 #include "storage/smgr.h"
+#include "storage/tiko.h"
 #include "utils/hsearch.h"
 #include "utils/inval.h"
 
@@ -129,26 +129,26 @@ typedef struct f_smgr
 static const f_smgr smgrsw[] = {
 	/* magnetic disk */
 	{
-		.smgr_init = s3_init,
-		.smgr_shutdown = s3_shutdown,
-		.smgr_open = s3_open,
-		.smgr_close = s3_close,
-		.smgr_create = s3_create,
-		.smgr_exists = s3_exists,
-		.smgr_unlink = s3_unlink,
-		.smgr_extend = s3_extend,
-		.smgr_zeroextend = s3_zeroextend,
-		.smgr_prefetch = s3_prefetch,
-		.smgr_maxcombine = s3_maxcombine,
-		.smgr_readv = s3_readv,
-		.smgr_startreadv = s3_startreadv,
-		.smgr_writev = s3_writev,
-		.smgr_writeback = s3_writeback,
-		.smgr_nblocks = s3_nblocks,
-		.smgr_truncate = s3_truncate,
-		.smgr_immedsync = s3_immedsync,
-		.smgr_registersync = s3_registersync,
-		.smgr_fd = s3_fd,
+		.smgr_init = tiko_init,
+		.smgr_shutdown = tiko_shutdown,
+		.smgr_open = tiko_open,
+		.smgr_close = tiko_close,
+		.smgr_create = tiko_create,
+		.smgr_exists = tiko_exists,
+		.smgr_unlink = tiko_unlink,
+		.smgr_extend = tiko_extend,
+		.smgr_zeroextend = tiko_zeroextend,
+		.smgr_prefetch = tiko_prefetch,
+		.smgr_maxcombine = tiko_maxcombine,
+		.smgr_readv = tiko_readv,
+		.smgr_startreadv = tiko_startreadv,
+		.smgr_writev = tiko_writev,
+		.smgr_writeback = tiko_writeback,
+		.smgr_nblocks = tiko_nblocks,
+		.smgr_truncate = tiko_truncate,
+		.smgr_immedsync = tiko_immedsync,
+		.smgr_registersync = tiko_registersync,
+		.smgr_fd = tiko_fd,
 	}
 };
 
@@ -1086,12 +1086,12 @@ smgr_aio_reopen(PgAioHandle *ioh)
 			od->write.fd = smgrfd(reln, sd->smgr.forkNum, sd->smgr.blockNum, &off);
 			Assert(off == od->write.offset);
 			break;
-		case PGAIO_OP_S3_READV:
-			/* S3 reads don't use a local fd */
+		case PGAIO_OP_TIKO_READV:
+			/* Tiko reads don't use a local fd */
 			od->read.fd = -1;
 			break;
-		case PGAIO_OP_S3_WRITEV:
-			/* S3 writes don't use a local fd */
+		case PGAIO_OP_TIKO_WRITEV:
+			/* Tiko writes don't use a local fd */
 			od->write.fd = -1;
 			break;
 	}

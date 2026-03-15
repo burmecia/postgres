@@ -104,15 +104,15 @@ typedef enum PgAioOp
 	 **/
 
 	/*
-	 * Tiko: S3-backed async read routed through s3worker pipeline.
+	 * Tiko: S3-backed async read routed through Tiko worker pipeline.
 	 * Keep this AFTER all upstream PG ops to minimize merge conflicts.
 	 * When PG adds new ops above, bump this value accordingly.
 	 */
-	PGAIO_OP_S3_READV,
-	PGAIO_OP_S3_WRITEV,
+	PGAIO_OP_TIKO_READV,
+	PGAIO_OP_TIKO_WRITEV,
 } PgAioOp;
 
-#define PGAIO_OP_COUNT	(PGAIO_OP_S3_WRITEV + 1)
+#define PGAIO_OP_COUNT	(PGAIO_OP_TIKO_WRITEV + 1)
 
 /*
  * On what is IO being performed?
@@ -307,8 +307,8 @@ extern void pgaio_io_start_readv(PgAioHandle *ioh,
 								 int fd, int iovcnt, uint64 offset);
 extern void pgaio_io_start_writev(PgAioHandle *ioh,
 								  int fd, int iovcnt, uint64 offset);
-extern void pgaio_io_start_s3_readv(PgAioHandle *ioh, int iovcnt);
-extern void pgaio_io_start_s3_writev(PgAioHandle *ioh, int iovcnt);
+extern void pgaio_io_start_tiko_readv(PgAioHandle *ioh, int iovcnt);
+extern void pgaio_io_start_tiko_writev(PgAioHandle *ioh, int iovcnt);
 
 /* functions in aio_target.c */
 extern void pgaio_io_set_target(PgAioHandle *ioh, PgAioTargetID targetid);
