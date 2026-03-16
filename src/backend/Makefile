@@ -48,8 +48,8 @@ LIBS := $(filter-out -lpgport -lpgcommon, $(LIBS))
 # The backend conditionally needs libraries that most executables don't need.
 LIBS += $(LDAP_LIBS_BE) $(ICU_LIBS) $(LIBURING_LIBS)
 
-# Add Tiko S3Smgr library
-LIBS += -L$(top_builddir)/../../tiko/target/release -ls3smgr
+# Add Tiko smgr library
+LIBS += -L$(top_builddir)/../../tiko/target/release -ltikosmgr
 
 # The backend doesn't need everything that's in LIBS, however
 LIBS := $(filter-out -lreadline -ledit -ltermcap -lncurses -lcurses, $(LIBS))
