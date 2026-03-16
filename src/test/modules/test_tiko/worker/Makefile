@@ -1,6 +1,6 @@
 # src/test/modules/test_tiko/Makefile
 
-MODULE_big = libworker
+MODULE_big = libtikoworker
 OBJS =
 PGFILEDESC = "Tiko worker - Tiko worker tests"
 
