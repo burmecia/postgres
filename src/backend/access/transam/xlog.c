@@ -7308,6 +7308,13 @@ CreateCheckPoint(int flags)
 	UpdateControlFile();
 	LWLockRelease(ControlFileLock);
 
+	/*
+	 * Flush Tiko cache dirty chunks and upload delta manifest + pg_state.
+	 * Called here (after UpdateControlFile) so that pg_control captured in
+	 * pg_state.tar.zst reflects the current checkpoint, not the previous one.
+	 */
+	tiko_checkpoint_flush(XLogCtl->InsertTimeLineID, checkPoint.redo);
+
 	/* Update shared-memory copy of checkpoint XID/epoch */
 	SpinLockAcquire(&XLogCtl->info_lck);
 	XLogCtl->ckptFullXid = checkPoint.nextXid;
@@ -7566,9 +7573,6 @@ CheckPointGuts(XLogRecPtr checkPointRedo, int flags)
 	CheckPointMultiXact();
 	CheckPointPredicate();
 	CheckPointBuffers(flags);
-
-	/* Flush Tiko cache dirty chunks to backing storage (no-op if not loaded) */
-	tiko_checkpoint_flush(XLogCtl->InsertTimeLineID, checkPointRedo);
 
 	/* Perform all queued up fsyncs */
 	TRACE_POSTGRESQL_BUFFER_CHECKPOINT_SYNC_START();
