@@ -46,3 +46,4 @@ lib*.pc
 
 *.log
 *.out
+.DS_Store

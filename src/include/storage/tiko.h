@@ -39,7 +39,7 @@ extern void tiko_registersync(SMgrRelation reln, ForkNumber forknum);
 extern int tiko_fd(SMgrRelation reln, ForkNumber forknum, BlockNumber blocknum, uint32 *off);
 
 /*
- * Called from pgaio_io_perform_synchronously() for PGAIO_OP_S3_READV.
+ * Called from pgaio_io_perform_synchronously() for PGAIO_OP_TIKO_READV.
  * Runs inside START_CRIT_SECTION -- must NOT elog(ERROR).
  * Returns nblocks * BLCKSZ on success, or -errno on failure.
  */
@@ -48,10 +48,10 @@ extern ssize_t tiko_io_perform_read(struct iovec *iov, int iov_length,
 								  RelFileNumber rel_number,
 								  ForkNumber fork_number,
 								  BlockNumber block_number,
-								  int nblocks);
-
+								  int nblocks,
+								  bool is_local_buffer);
 /*
- * Called from pgaio_io_perform_synchronously() for PGAIO_OP_S3_WRITEV.
+ * Called from pgaio_io_perform_synchronously() for PGAIO_OP_TIKO_WRITEV.
  * Runs inside START_CRIT_SECTION -- must NOT elog(ERROR).
  * Returns nblocks * BLCKSZ on success, or -errno on failure.
  */

@@ -174,7 +174,8 @@ pgaio_io_perform_synchronously(PgAioHandle *ioh)
 										td->smgr.rlocator.relNumber,
 										td->smgr.forkNum,
 										td->smgr.blockNum,
-										td->smgr.nblocks);
+									td->smgr.nblocks,
+									td->smgr.is_temp);
 			pgstat_report_wait_end();
 			break;
 		}

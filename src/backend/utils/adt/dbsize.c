@@ -23,6 +23,7 @@
 #include "commands/tablespace.h"
 #include "miscadmin.h"
 #include "storage/fd.h"
+#include "storage/smgr.h"
 #include "utils/acl.h"
 #include "utils/builtins.h"
 #include "utils/numeric.h"
@@ -325,39 +326,17 @@ pg_tablespace_size_name(PG_FUNCTION_ARGS)
 static int64
 calculate_relation_size(RelFileLocator *rfn, ProcNumber backend, ForkNumber forknum)
 {
-	int64		totalsize = 0;
-	RelPathStr	relationpath;
-	char		pathname[MAXPGPATH];
-	unsigned int segcount = 0;
+	SMgrRelation smgr;
+	BlockNumber	nblocks;
 
-	relationpath = relpathbackend(*rfn, backend, forknum);
+	smgr = smgropen(*rfn, backend);
 
-	for (segcount = 0;; segcount++)
-	{
-		struct stat fst;
+	if (!smgrexists(smgr, forknum))
+		return 0;
 
-		CHECK_FOR_INTERRUPTS();
+	nblocks = smgrnblocks(smgr, forknum);
 
-		if (segcount == 0)
-			snprintf(pathname, MAXPGPATH, "%s",
-					 relationpath.str);
-		else
-			snprintf(pathname, MAXPGPATH, "%s.%u",
-					 relationpath.str, segcount);
-
-		if (stat(pathname, &fst) < 0)
-		{
-			if (errno == ENOENT)
-				break;
-			else
-				ereport(ERROR,
-						(errcode_for_file_access(),
-						 errmsg("could not stat file \"%s\": %m", pathname)));
-		}
-		totalsize += fst.st_size;
-	}
-
-	return totalsize;
+	return (int64) nblocks * BLCKSZ;
 }
 
 Datum
