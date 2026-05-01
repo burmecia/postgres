@@ -329,6 +329,10 @@ calculate_relation_size(RelFileLocator *rfn, ProcNumber backend, ForkNumber fork
 	SMgrRelation smgr;
 	BlockNumber	nblocks;
 
+	/* If the relation doesn't exist, return 0 */
+	if (!RelFileNumberIsValid(rfn->relNumber))
+        return 0;
+
 	smgr = smgropen(*rfn, backend);
 
 	if (!smgrexists(smgr, forknum))
