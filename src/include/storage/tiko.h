@@ -74,6 +74,9 @@ extern ssize_t tiko_io_perform_write(struct iovec *iov, int iov_length,
  *
  * No-op when the cache is unavailable (initdb, single-user mode).
  */
-extern void tiko_checkpoint_flush(TimeLineID timeline_id, XLogRecPtr checkpoint_lsn);
+extern void tiko_perform_checkpoint(TimeLineID timeline_id,
+                                    XLogRecPtr checkpoint_lsn,
+                                    XLogRecPtr redo_lsn,
+                                    bool shutdown);
 
 #endif /* TIKO_H */

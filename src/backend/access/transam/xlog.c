@@ -7308,13 +7308,6 @@ CreateCheckPoint(int flags)
 	UpdateControlFile();
 	LWLockRelease(ControlFileLock);
 
-	/*
-	 * Flush Tiko cache dirty chunks and upload delta manifest + pg_state.
-	 * Called here (after UpdateControlFile) so that pg_control captured in
-	 * pg_state.tar.zst reflects the current checkpoint, not the previous one.
-	 */
-	tiko_checkpoint_flush(XLogCtl->InsertTimeLineID, checkPoint.redo);
-
 	/* Update shared-memory copy of checkpoint XID/epoch */
 	SpinLockAcquire(&XLogCtl->info_lck);
 	XLogCtl->ckptFullXid = checkPoint.nextXid;
@@ -7325,6 +7318,16 @@ CreateCheckPoint(int flags)
 	 * have trouble while fooling with old log segments.
 	 */
 	END_CRIT_SECTION();
+
+	/*
+	 * Flush Tiko cache dirty chunks and upload the timeline segment +
+	 * pg_state archive. Called here (after UpdateControlFile) so that
+	 * pg_control captured in pg_state.tar.zst reflects the current
+	 * checkpoint, not the previous one. Runs OUTSIDE the critical section
+	 * so transient S3 errors propagate as recoverable ereport(ERROR, ...)
+	 * rather than being upgraded to PANIC.
+	 */
+	tiko_perform_checkpoint(checkPoint.ThisTimeLineID, ProcLastRecPtr, checkPoint.redo, shutdown);
 
 	/*
 	 * WAL summaries end when the next XLOG_CHECKPOINT_REDO or
