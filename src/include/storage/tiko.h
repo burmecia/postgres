@@ -77,6 +77,7 @@ extern ssize_t tiko_io_perform_write(struct iovec *iov, int iov_length,
 extern void tiko_perform_checkpoint(TimeLineID timeline_id,
                                     XLogRecPtr checkpoint_lsn,
                                     XLogRecPtr redo_lsn,
+                                    int flags,
                                     bool shutdown);
 
 #endif /* TIKO_H */
