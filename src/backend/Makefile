@@ -49,7 +49,10 @@ LIBS := $(filter-out -lpgport -lpgcommon, $(LIBS))
 LIBS += $(LDAP_LIBS_BE) $(ICU_LIBS) $(LIBURING_LIBS)
 
 # Add Tiko smgr library
-LIBS += -L$(top_builddir)/../../tiko/target/debug -ltikosmgr -framework CoreFoundation
+LIBS += -L$(top_builddir)/../../tiko/target/debug -ltikosmgr
+ifeq ($(PORTNAME), darwin)
+	LIBS += -framework CoreFoundation
+endif
 
 # The backend doesn't need everything that's in LIBS, however
 LIBS := $(filter-out -lreadline -ledit -ltermcap -lncurses -lcurses, $(LIBS))

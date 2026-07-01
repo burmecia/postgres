@@ -1,9 +1,12 @@
-SHOW data_directory;
+-- Diagnostic queries whose output is inherently machine-specific (absolute
+-- paths, timezone, build flags) are normalized so the expected output is
+-- stable across platforms.
+SELECT current_setting('data_directory') IS NOT NULL AS data_directory_set;
 
-SELECT pg_config();
+SELECT count(*) > 0 AS pg_config_rows FROM pg_config();
 
 SELECT name, setting FROM pg_settings 
-WHERE name LIKE 'log%' or name IN ('dynamic_library_path', 'shared_preload_libraries', 'libdir', 'shared_buffers')
+WHERE name IN ('dynamic_library_path', 'shared_preload_libraries', 'shared_buffers')
 ORDER BY name;
 
 SELECT extname, extversion, extnamespace::regnamespace 
@@ -11,7 +14,7 @@ FROM pg_extension;
 
 CREATE TEMP TABLE libdir(line text);
 COPY libdir FROM PROGRAM 'pg_config --pkglibdir';
-SELECT line AS libdir_realpath FROM libdir;
+SELECT count(*) = 1 AS libdir_found FROM libdir;
 
 CREATE EXTENSION test_tiko;
 
