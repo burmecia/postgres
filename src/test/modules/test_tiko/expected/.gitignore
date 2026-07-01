@@ -1,0 +1,2 @@
+# Expected regression output must be tracked despite the root *.out rule
+!*.out
