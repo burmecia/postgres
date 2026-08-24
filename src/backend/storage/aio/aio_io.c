@@ -22,6 +22,7 @@
 #include "storage/aio.h"
 #include "storage/aio_internal.h"
 #include "storage/fd.h"
+#include "storage/tiko.h"
 #include "utils/wait_event.h"
 
 
@@ -100,6 +101,30 @@ pgaio_io_start_writev(PgAioHandle *ioh,
 	pgaio_io_stage(ioh, PGAIO_OP_WRITEV);
 }
 
+void
+pgaio_io_start_tiko_readv(PgAioHandle *ioh, int iovcnt)
+{
+	pgaio_io_before_start(ioh);
+
+	ioh->op_data.read.fd = -1;			/* Tiko reads don't use a local fd */
+	ioh->op_data.read.offset = 0;
+	ioh->op_data.read.iov_length = iovcnt;
+
+	pgaio_io_stage(ioh, PGAIO_OP_TIKO_READV);
+}
+
+void
+pgaio_io_start_tiko_writev(PgAioHandle *ioh, int iovcnt)
+{
+	pgaio_io_before_start(ioh);
+
+	ioh->op_data.write.fd = -1;			/* Tiko writes don't use a local fd */
+	ioh->op_data.write.offset = 0;
+	ioh->op_data.write.iov_length = iovcnt;
+
+	pgaio_io_stage(ioh, PGAIO_OP_TIKO_WRITEV);
+}
+
 
 
 /* --------------------------------------------------------------------------------
@@ -137,6 +162,39 @@ pgaio_io_perform_synchronously(PgAioHandle *ioh)
 								ioh->op_data.write.offset);
 			pgstat_report_wait_end();
 			break;
+		case PGAIO_OP_TIKO_READV:
+		{
+			PgAioTargetData *td = &ioh->target_data;
+
+			pgstat_report_wait_start(WAIT_EVENT_DATA_FILE_READ);
+			result = tiko_io_perform_read(iov,
+										ioh->op_data.read.iov_length,
+										td->smgr.rlocator.spcOid,
+										td->smgr.rlocator.dbOid,
+										td->smgr.rlocator.relNumber,
+										td->smgr.forkNum,
+										td->smgr.blockNum,
+									td->smgr.nblocks,
+									td->smgr.is_temp);
+			pgstat_report_wait_end();
+			break;
+		}
+		case PGAIO_OP_TIKO_WRITEV:
+		{
+			PgAioTargetData *td = &ioh->target_data;
+
+			pgstat_report_wait_start(WAIT_EVENT_DATA_FILE_WRITE);
+			result = tiko_io_perform_write(iov,
+										ioh->op_data.write.iov_length,
+										td->smgr.rlocator.spcOid,
+										td->smgr.rlocator.dbOid,
+										td->smgr.rlocator.relNumber,
+										td->smgr.forkNum,
+										td->smgr.blockNum,
+										td->smgr.nblocks);
+			pgstat_report_wait_end();
+			break;
+		}
 		case PGAIO_OP_INVALID:
 			elog(ERROR, "trying to execute invalid IO operation");
 	}
@@ -184,6 +242,10 @@ pgaio_io_get_op_name(PgAioHandle *ioh)
 			return "readv";
 		case PGAIO_OP_WRITEV:
 			return "writev";
+		case PGAIO_OP_TIKO_READV:
+			return "tiko_readv";
+		case PGAIO_OP_TIKO_WRITEV:
+			return "tiko_writev";
 	}
 
 	return NULL;				/* silence compiler */
@@ -204,6 +266,8 @@ pgaio_io_uses_fd(PgAioHandle *ioh, int fd)
 			return ioh->op_data.read.fd == fd;
 		case PGAIO_OP_WRITEV:
 			return ioh->op_data.write.fd == fd;
+		case PGAIO_OP_TIKO_READV:
+		case PGAIO_OP_TIKO_WRITEV:
 		case PGAIO_OP_INVALID:
 			return false;
 	}
@@ -225,8 +289,10 @@ pgaio_io_get_iovec_length(PgAioHandle *ioh, struct iovec **iov)
 	switch ((PgAioOp) ioh->op)
 	{
 		case PGAIO_OP_READV:
+		case PGAIO_OP_TIKO_READV:
 			return ioh->op_data.read.iov_length;
 		case PGAIO_OP_WRITEV:
+		case PGAIO_OP_TIKO_WRITEV:
 			return ioh->op_data.write.iov_length;
 		default:
 			pg_unreachable();

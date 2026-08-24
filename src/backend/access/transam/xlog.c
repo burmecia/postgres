@@ -93,6 +93,7 @@
 #include "storage/reinit.h"
 #include "storage/spin.h"
 #include "storage/sync.h"
+#include "storage/tiko.h"
 #include "utils/guc_hooks.h"
 #include "utils/guc_tables.h"
 #include "utils/injection_point.h"
@@ -6691,7 +6692,7 @@ LogCheckpointStart(int flags, bool restartpoint)
 	if (restartpoint)
 		ereport(LOG,
 		/* translator: the placeholders show checkpoint options */
-				(errmsg("restartpoint starting:%s%s%s%s%s%s%s%s",
+				(errmsg("restartpoint starting:%s%s%s%s%s%s%s%s%s",
 						(flags & CHECKPOINT_IS_SHUTDOWN) ? " shutdown" : "",
 						(flags & CHECKPOINT_END_OF_RECOVERY) ? " end-of-recovery" : "",
 						(flags & CHECKPOINT_IMMEDIATE) ? " immediate" : "",
@@ -6699,11 +6700,12 @@ LogCheckpointStart(int flags, bool restartpoint)
 						(flags & CHECKPOINT_WAIT) ? " wait" : "",
 						(flags & CHECKPOINT_CAUSE_XLOG) ? " wal" : "",
 						(flags & CHECKPOINT_CAUSE_TIME) ? " time" : "",
+						(flags & CHECKPOINT_CAUSE_BASEBACKUP) ? " basebackup" : "",
 						(flags & CHECKPOINT_FLUSH_ALL) ? " flush-all" : "")));
 	else
 		ereport(LOG,
 		/* translator: the placeholders show checkpoint options */
-				(errmsg("checkpoint starting:%s%s%s%s%s%s%s%s",
+				(errmsg("checkpoint starting:%s%s%s%s%s%s%s%s%s",
 						(flags & CHECKPOINT_IS_SHUTDOWN) ? " shutdown" : "",
 						(flags & CHECKPOINT_END_OF_RECOVERY) ? " end-of-recovery" : "",
 						(flags & CHECKPOINT_IMMEDIATE) ? " immediate" : "",
@@ -6711,6 +6713,7 @@ LogCheckpointStart(int flags, bool restartpoint)
 						(flags & CHECKPOINT_WAIT) ? " wait" : "",
 						(flags & CHECKPOINT_CAUSE_XLOG) ? " wal" : "",
 						(flags & CHECKPOINT_CAUSE_TIME) ? " time" : "",
+						(flags & CHECKPOINT_CAUSE_BASEBACKUP) ? " basebackup" : "",
 						(flags & CHECKPOINT_FLUSH_ALL) ? " flush-all" : "")));
 }
 
@@ -7318,6 +7321,17 @@ CreateCheckPoint(int flags)
 	 * have trouble while fooling with old log segments.
 	 */
 	END_CRIT_SECTION();
+
+	/*
+	 * Flush Tiko cache dirty chunks and upload the timeline segment +
+	 * pg_state archive. Called here (after UpdateControlFile) so that
+	 * pg_control captured in pg_state.tar.zst reflects the current
+	 * checkpoint, not the previous one. Runs OUTSIDE the critical section
+	 * so transient S3 errors propagate as recoverable ereport(ERROR, ...)
+	 * rather than being upgraded to PANIC.
+	 */
+	tiko_perform_checkpoint(checkPoint.ThisTimeLineID, ProcLastRecPtr, checkPoint.redo,
+						 flags, shutdown);
 
 	/*
 	 * WAL summaries end when the next XLOG_CHECKPOINT_REDO or
@@ -8952,6 +8966,7 @@ do_pg_backup_start(const char *backupidstr, bool fast, List **tablespaces,
 			 * passing fast = true).  Otherwise this can take awhile.
 			 */
 			RequestCheckpoint(CHECKPOINT_FORCE | CHECKPOINT_WAIT |
+						  CHECKPOINT_CAUSE_BASEBACKUP |
 							  (fast ? CHECKPOINT_IMMEDIATE : 0));
 
 			/*

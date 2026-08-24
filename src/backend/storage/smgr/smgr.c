@@ -71,6 +71,7 @@
 #include "storage/ipc.h"
 #include "storage/md.h"
 #include "storage/smgr.h"
+#include "storage/tiko.h"
 #include "utils/hsearch.h"
 #include "utils/inval.h"
 
@@ -128,26 +129,26 @@ typedef struct f_smgr
 static const f_smgr smgrsw[] = {
 	/* magnetic disk */
 	{
-		.smgr_init = mdinit,
-		.smgr_shutdown = NULL,
-		.smgr_open = mdopen,
-		.smgr_close = mdclose,
-		.smgr_create = mdcreate,
-		.smgr_exists = mdexists,
-		.smgr_unlink = mdunlink,
-		.smgr_extend = mdextend,
-		.smgr_zeroextend = mdzeroextend,
-		.smgr_prefetch = mdprefetch,
-		.smgr_maxcombine = mdmaxcombine,
-		.smgr_readv = mdreadv,
-		.smgr_startreadv = mdstartreadv,
-		.smgr_writev = mdwritev,
-		.smgr_writeback = mdwriteback,
-		.smgr_nblocks = mdnblocks,
-		.smgr_truncate = mdtruncate,
-		.smgr_immedsync = mdimmedsync,
-		.smgr_registersync = mdregistersync,
-		.smgr_fd = mdfd,
+		.smgr_init = tiko_init,
+		.smgr_shutdown = tiko_shutdown,
+		.smgr_open = tiko_open,
+		.smgr_close = tiko_close,
+		.smgr_create = tiko_create,
+		.smgr_exists = tiko_exists,
+		.smgr_unlink = tiko_unlink,
+		.smgr_extend = tiko_extend,
+		.smgr_zeroextend = tiko_zeroextend,
+		.smgr_prefetch = tiko_prefetch,
+		.smgr_maxcombine = tiko_maxcombine,
+		.smgr_readv = tiko_readv,
+		.smgr_startreadv = tiko_startreadv,
+		.smgr_writev = tiko_writev,
+		.smgr_writeback = tiko_writeback,
+		.smgr_nblocks = tiko_nblocks,
+		.smgr_truncate = tiko_truncate,
+		.smgr_immedsync = tiko_immedsync,
+		.smgr_registersync = tiko_registersync,
+		.smgr_fd = tiko_fd,
 	}
 };
 
@@ -1093,6 +1094,14 @@ smgr_aio_reopen(PgAioHandle *ioh)
 		case PGAIO_OP_WRITEV:
 			od->write.fd = smgrfd(reln, sd->smgr.forkNum, sd->smgr.blockNum, &off);
 			Assert(off == od->write.offset);
+			break;
+		case PGAIO_OP_TIKO_READV:
+			/* Tiko reads don't use a local fd */
+			od->read.fd = -1;
+			break;
+		case PGAIO_OP_TIKO_WRITEV:
+			/* Tiko writes don't use a local fd */
+			od->write.fd = -1;
 			break;
 	}
 }
