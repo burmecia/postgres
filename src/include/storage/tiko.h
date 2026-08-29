@@ -67,7 +67,7 @@ extern ssize_t tiko_io_perform_write(struct iovec *iov, int iov_length,
  * dirty shared buffer pool pages into the local cache via tiko_writev().
  *
  * Flushes every dirty cache chunk to the Tiko-sim backing files, writes a
- * versioned copy to the standard-bucket sim, and commits a SegmentCheckpoint
+ * versioned copy to the standard-bucket sim, and commits a CheckpointSummary
  * (dirty chunks + relfork meta) to the timeline segment for PITR.  The
  * checkpoint_lsn argument is the redo pointer (checkPointRedo) passed by
  * CheckPointGuts — used as the Tiko key suffix and as the LSN recorded in
